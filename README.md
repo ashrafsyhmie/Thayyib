@@ -1,69 +1,52 @@
 # Thayyib
 
-**Group:** Low Battery
+**Group:** Low Battery · **Live Demo:** [thayyib.vercel.app](https://thayyib.vercel.app/)
 
-**Live Demo:** https://thayyib.vercel.app/
+Thayyib is an AI-assisted halal compliance intelligence platform for food manufacturers. It replaces scattered spreadsheets, email threads, paper certificates, and manual reminders with one workspace for supplier compliance, document evidence, expiry tracking, audit readiness, and auditable AI risk signals.
 
-Thayyib is an AI-assisted halal compliance intelligence platform for food
-manufacturers. It helps halal operations teams move away from scattered Excel
-files, email threads, paper certificates, and manual reminders by putting
-supplier compliance, documents, expiry tracking, audit readiness, and AI risk
-signals in one workspace.
+## Product Walkthrough (30s)
 
-Thayyib is built as a serious FYP-to-startup MVP for food manufacturers,
-especially SMEs preparing for halal audits.
+[![Watch the Thayyib 30-second product walkthrough](apps/web/public/media/thayyib-launch-poster.webp)](https://thayyib.vercel.app/#product-demo)
+
+> [Watch on the live landing page](https://thayyib.vercel.app/#product-demo) · [Direct MP4 (`apps/web/public/media/thayyib-launch.mp4`)](apps/web/public/media/thayyib-launch.mp4)  
+> *Launch film created with [`/brag`](https://github.com/latent-spaces/brag). Music: Sascha Ende, [ende.app](https://ende.app/en) (CC BY 4.0).*
 
 ## Demo Access
 
-Open the live app:
-
-```text
-https://thayyib.vercel.app/
-```
-
-Demo account:
+Open **[thayyib.vercel.app](https://thayyib.vercel.app/)** and click **Continue with Demo Account** on `/login` for instant one-click access, or sign in with:
 
 ```text
 Email: thayyib.demo.2026@gmail.com
 Password: ThayyibDemo123!
 ```
 
-If the demo account is unavailable, create a new account from `/register`.
-Thayyib creates a company workspace for each new user.
+You can also create your own account at `/register` — Thayyib provisions a separate company workspace for each new user.
 
 ## What It Does
 
-- Tracks suppliers, documents, certificate expiry, reminders, and audit tasks.
-- Shows audit readiness and compliance visibility in a dashboard.
-- Supports document upload and metadata management.
-- Uses OCR and AI-assisted analysis to highlight possible ingredient or document
-  risks.
-- Keeps AI findings auditable with confidence, sources, and recommended next
-  actions.
+- **Compliance Command Center:** Live audit readiness score, priority actions, supplier certificate health, and inventory evidence coverage.
+- **Supplier & Document Management:** Track supplier halal certificates, expiry windows, COAs, SOPs, and linked evidence metadata.
+- **OCR & AI Document Analyzer:** Extract ingredient text from uploaded documents and flag potential halal compliance risks with confidence scores, cited sources, and recommended next actions.
+- **Audit Readiness & Notifications:** Organize checklist progress by compliance pillar, export audit summaries, and surface expiry reminders early.
 
 ## AI Safety
 
-Thayyib is decision support software. It should flag possible issues with
-language such as:
+Thayyib is decision support software. It flags potential risks with clear verification guidance:
 
 ```text
 Potential risk detected. Please verify with a qualified halal compliance officer.
 ```
 
-It must not claim that an item is finally halal or non-halal, and it must not
-replace human halal compliance officers.
+It never claims final halal/non-halal certification status and does not replace qualified halal compliance officers or certification bodies.
 
-## Hackathon Quick Start
+## Quick Start
 
-Use this path if you are a judge, teammate, or reviewer who wants to run the app
-locally.
-
-### 1. Install prerequisites
+### 1. Prerequisites
 
 - Node.js 22 or newer
 - npm
 - Git
-- A Supabase account if you want to create your own backend project
+- Optional: a Supabase account if running your own backend project
 
 ### 2. Clone and install
 
@@ -73,106 +56,61 @@ cd Thayyib/apps/web
 npm install
 ```
 
-### 3. Create the environment file
-
-Copy the example file:
+### 3. Configure environment
 
 ```bash
 cp .env.example .env.local
 ```
 
-For Windows PowerShell:
+Windows PowerShell:
 
 ```powershell
 Copy-Item .env.example .env.local
 ```
 
-The committed example contains the hackathon Supabase project URL and
-publishable browser key:
+The committed `.env.example` includes the hackathon Supabase project URL and publishable browser key (`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`). Never commit `service_role` keys, database passwords, or `OPENAI_API_KEY`.
 
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://eyttlwvxafgiuhmampnw.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_bBmpxXjCCA96H8uAzOEm1w_5TlQpo72
-```
-
-This is not a `service_role` key. Do not commit private keys, database
-passwords, or OpenAI keys. Keep those only in `.env.local` or deployment
-secrets.
-
-### 4. Run the app
+### 4. Run locally
 
 ```bash
 npm run dev
 ```
 
-Open:
-
-```text
-http://localhost:3000
-```
-
-### 5. Log in
-
-Use the demo account shown in the Demo Access section, or register a new user.
+Open [http://localhost:3000](http://localhost:3000) and use **Continue with Demo Account** on `/login` or register a new account.
 
 ## Full Supabase Setup
 
-If you want to run the project with your own Supabase backend:
+To run against your own Supabase backend:
 
-1. Create a Supabase project.
-2. Copy the Project URL and publishable key from Project Settings > API.
-3. Put them in `apps/web/.env.local`.
-4. Open the Supabase SQL editor.
-5. Run `supabase/schema.sql`.
-6. If you are upgrading an older database, also run the relevant files in
-   `supabase/*-upgrade.sql`.
-7. Configure Authentication. For a local demo, disable email confirmation
-   temporarily or confirm users manually.
-8. Optionally seed the demo workspace:
+1. Create a Supabase project and copy the Project URL and publishable key from **Project Settings > API** into `apps/web/.env.local`.
+2. Run `supabase/schema.sql` (plus any relevant `supabase/*-upgrade.sql` scripts) in the Supabase SQL Editor.
+3. Configure Authentication (disable email confirmation or confirm users manually for local demos).
+4. Optionally seed the demo workspace:
 
 ```bash
 cd apps/web
 npm run seed:demo-user
 ```
 
-More detail is available in `SUPABASE_SETUP.md`.
+See [SUPABASE_SETUP.md](SUPABASE_SETUP.md) for full details.
 
-## AI Analyzer
+## AI Analyzer Configuration
 
-The app includes OCR/document analysis code. To enable OpenAI-backed analysis,
-add these server-only values to `apps/web/.env.local`:
+To enable OpenAI-backed risk analysis, add these server-only variables to `apps/web/.env.local`:
 
 ```env
 OPENAI_API_KEY=your_openai_project_api_key_here
 OPENAI_MODEL=gpt-5.4-mini
 ```
 
-Never expose `OPENAI_API_KEY` as a `NEXT_PUBLIC_` value and never commit it.
-AI output must be treated as an auditable assistant finding with confidence,
-sources, and human verification.
-
-## MVP Features
-
-- Supabase authentication
-- Company workspace foundation
-- Supplier compliance tracking
-- Document metadata and upload flow
-- Certificate expiry monitoring
-- Audit readiness dashboard
-- Notifications
-- OCR and AI-assisted risk analysis foundations
-- Demo data for halal compliance workflows
+Never expose `OPENAI_API_KEY` with a `NEXT_PUBLIC_` prefix.
 
 ## Tech Stack
 
-- Next.js
-- TypeScript
-- Tailwind CSS
-- Supabase Auth
-- Supabase PostgreSQL
-- Supabase Storage
-- OpenAI-compatible AI analyzer support
-- Tesseract/OCR document text extraction foundations
+- **Frontend:** Next.js (App Router), React, TypeScript, Tailwind CSS
+- **Backend & Storage:** Supabase Auth, PostgreSQL, Storage
+- **OCR & AI:** Tesseract.js, pdf-parse, Mammoth, OpenAI-compatible analyzer
+- **Testing & Tooling:** Vitest, Playwright, ESLint
 
 ## Useful Commands
 
@@ -186,7 +124,7 @@ npm run build
 ## Project Structure
 
 ```text
-apps/web/                 Next.js web app
+apps/web/                 Next.js web app & cloud-optimized launch media
 supabase/                 Database schema, storage setup, upgrade scripts
 context/                  Product, engineering, AI, and business context
 api-testing/              Postman collection and API testing notes

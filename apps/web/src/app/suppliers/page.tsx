@@ -13,7 +13,7 @@ type SuppliersPageProps = {
 
 export default async function SuppliersPage({ searchParams }: SuppliersPageProps) {
   const [{ suppliers, setupMode }, params] = await Promise.all([
-    getAppData(),
+    getAppData({ suppliers: true }),
     searchParams,
   ]);
 

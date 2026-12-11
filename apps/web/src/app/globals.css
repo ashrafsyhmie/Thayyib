@@ -34,9 +34,24 @@
   --font-mono: ui-monospace, monospace;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+::selection {
+  background: rgba(94, 210, 156, 0.28);
+  color: #f7fff9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 * {
@@ -237,5 +252,88 @@ body {
 
   100% {
     transform: translateX(220%);
+  }
+}
+
+
+.thayyib-landing-aura {
+  background:
+    radial-gradient(ellipse 68% 48% at 74% 18%, rgba(94, 210, 156, 0.24), rgba(18, 63, 53, 0.18) 42%, transparent 72%),
+    radial-gradient(ellipse 52% 42% at 14% 78%, rgba(213, 174, 85, 0.16), transparent 68%),
+    radial-gradient(ellipse 46% 36% at 88% 82%, rgba(57, 185, 129, 0.14), transparent 70%),
+    linear-gradient(155deg, #070e0c 0%, #070b0a 48%, #0a1714 100%);
+}
+
+@keyframes aura-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  100% {
+    transform: translate3d(-24px, 16px, 0) scale(1.05);
+  }
+}
+
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes signal-flow {
+  from {
+    stroke-dashoffset: 48;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-aura-drift {
+  animation: aura-drift 18s ease-in-out infinite alternate;
+}
+
+.animate-orbit-slow {
+  animation: orbit-spin 42s linear infinite;
+  transform-origin: center;
+}
+
+.animate-orbit-reverse {
+  animation: orbit-spin 64s linear infinite reverse;
+  transform-origin: center;
+}
+
+.animate-signal-flow {
+  animation: signal-flow 3.2s linear infinite;
+}
+
+.animate-landing-rise {
+  animation: landing-rise 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aura-drift,
+  .animate-orbit-slow,
+  .animate-orbit-reverse,
+  .animate-signal-flow,
+  .animate-landing-rise {
+    animation: none;
   }
 }

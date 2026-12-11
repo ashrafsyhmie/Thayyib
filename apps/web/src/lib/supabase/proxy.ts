@@ -18,7 +18,13 @@ const protectedRoutes = [
 const authRoutes = ["/login", "/register"];
 
 export async function updateSession(request: NextRequest) {
-  if (!hasSupabaseEnv()) {
+  const pathname = request.nextUrl.pathname;
+  const isAuthRoute = authRoutes.some((route) => pathname.startsWith(route));
+  const isProtectedRoute = protectedRoutes.some((route) =>
+    pathname.startsWith(route),
+  );
+
+  if (!hasSupabaseEnv() || (!isProtectedRoute && !isAuthRoute)) {
     return NextResponse.next({
       request,
     });
@@ -56,16 +62,6 @@ export async function updateSession(request: NextRequest) {
 
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
-
-  const pathname = request.nextUrl.pathname;
-  const isAuthRoute = authRoutes.some((route) => pathname.startsWith(route));
-  const isProtectedRoute = protectedRoutes.some((route) => {
-    if (route === "/") {
-      return pathname === "/";
-    }
-
-    return pathname.startsWith(route);
-  });
 
   if (!claims && isProtectedRoute) {
     const url = request.nextUrl.clone();

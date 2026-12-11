@@ -22,7 +22,7 @@ type AuditReadinessPageProps = {
 export default async function AuditReadinessPage({
   searchParams,
 }: AuditReadinessPageProps) {
-  const [appData, params] = await Promise.all([getAppData(), searchParams]);
+  const [appData, params] = await Promise.all([getAppData({ checklist: true }), searchParams]);
   const totalItems = appData.checklistGroups.reduce(
     (total, group) => total + group.total,
     0,

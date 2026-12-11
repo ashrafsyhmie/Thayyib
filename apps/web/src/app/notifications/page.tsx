@@ -19,7 +19,7 @@ export default async function NotificationsPage({
   searchParams,
 }: NotificationsPageProps) {
   const params = await searchParams;
-  const { notifications, setupMode } = await getAppData();
+  const { notifications, setupMode } = await getAppData({ notifications: true });
 
   return (
     <AppShell activePath="/notifications">

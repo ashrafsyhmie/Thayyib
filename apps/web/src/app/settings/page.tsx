@@ -13,7 +13,7 @@ type SettingsPageProps = {
 
 export default async function SettingsPage({ searchParams }: SettingsPageProps) {
   const [{ company, setupMode, userProfile }, params] = await Promise.all([
-    getAppData(),
+    getAppData({ company: true }),
     searchParams,
   ]);
 

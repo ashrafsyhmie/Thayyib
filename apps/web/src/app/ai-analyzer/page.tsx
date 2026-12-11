@@ -18,7 +18,7 @@ type AiAnalyzerPageProps = {
 };
 
 export default async function AiAnalyzerPage({ searchParams }: AiAnalyzerPageProps) {
-  const [appData, params] = await Promise.all([getAppData(), searchParams]);
+  const [appData, params] = await Promise.all([getAppData({ documents: true, aiAssessments: true }), searchParams]);
 
   return (
     <AppShell activePath="/ai-analyzer">

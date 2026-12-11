@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { demoAppData } from "@/lib/demo-data";
 import {
   formatDate,
@@ -106,37 +107,70 @@ type InventoryRow = {
   documents: { id: string; name: string } | null;
 };
 
-export async function getAppData(): Promise<AppData> {
+export type AppDataInclude = {
+  company?: boolean;
+  suppliers?: boolean;
+  documents?: boolean;
+  checklist?: boolean;
+  notifications?: boolean;
+  aiAssessments?: boolean;
+  inventory?: boolean;
+};
+
+const getSessionWorkspace = cache(async () => {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return null;
+  }
+
+  const { data: membership, error: membershipError } = await supabase
+    .from("company_members")
+    .select("company_id")
+    .eq("user_id", user.id)
+    .limit(1)
+    .maybeSingle<CompanyMemberRow>();
+
+  if (membershipError) {
+    return null;
+  }
+
+  const companyId = membership?.company_id ?? (await ensureUserWorkspace(supabase));
+
+  if (!companyId) {
+    return null;
+  }
+
+  return { supabase, user, companyId };
+});
+
+export async function getAppData(include?: AppDataInclude): Promise<AppData> {
   if (!hasSupabaseEnv()) {
     return demoAppData;
   }
 
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const session = await getSessionWorkspace();
 
-    if (!user) {
+    if (!session) {
       return demoAppData;
     }
 
-    const { data: membership, error: membershipError } = await supabase
-      .from("company_members")
-      .select("company_id")
-      .eq("user_id", user.id)
-      .limit(1)
-      .maybeSingle<CompanyMemberRow>();
-
-    if (membershipError) {
-      return demoAppData;
-    }
-
-    const companyId = membership?.company_id ?? (await ensureUserWorkspace(supabase));
-
-    if (!companyId) {
-      return demoAppData;
-    }
+    const { supabase, user, companyId } = session;
+    const loadAll = !include;
+    const want = {
+      company: loadAll || Boolean(include?.company),
+      suppliers: loadAll || Boolean(include?.suppliers),
+      documents: loadAll || Boolean(include?.documents),
+      checklist: loadAll || Boolean(include?.checklist),
+      notifications: loadAll || Boolean(include?.notifications),
+      aiAssessments: loadAll || Boolean(include?.aiAssessments),
+      inventory: loadAll || Boolean(include?.inventory),
+    };
+    const empty = { data: null, error: null };
 
     const [
       companyResult,
@@ -147,58 +181,72 @@ export async function getAppData(): Promise<AppData> {
       aiAssessmentsResult,
       inventoryResult,
     ] = await Promise.all([
-        supabase
-          .from("companies")
-          .select(
-            "id,name,registration_number,address,industry_sector,primary_contact_email",
-          )
-          .eq("id", companyId)
-          .single<CompanyRow>(),
-        supabase
-          .from("suppliers")
-          .select(
-            "id,name,category,contact_person,contact_email,notes,certificate_status,certificate_expiry_date,documents(count)",
-          )
-          .eq("company_id", companyId)
-          .order("created_at", { ascending: false })
-          .returns<SupplierRow[]>(),
-        supabase
-          .from("documents")
-          .select(
-            "id,name,document_type,status,expiry_date,storage_path,created_at,suppliers(id,name)",
-          )
-          .eq("company_id", companyId)
-          .order("created_at", { ascending: false })
-          .returns<DocumentRow[]>(),
-        supabase
-          .from("audit_checklist_items")
-          .select("id,category,title,description,status")
-          .eq("company_id", companyId)
-          .order("sort_order", { ascending: true })
-          .returns<ChecklistRow[]>(),
-        supabase
-          .from("notifications")
-          .select("id,title,detail,priority,is_read,created_at")
-          .eq("company_id", companyId)
-          .order("created_at", { ascending: false })
-          .returns<NotificationRow[]>(),
-        supabase
-          .from("halal_ai_assessments")
-          .select(
-            "id,document_id,product_name,brand_name,input_text,detected_ingredients,risk_summary,risk_level,recommendation_text,sources,confidence_score,model_name,created_at",
-          )
-          .eq("company_id", companyId)
-          .order("created_at", { ascending: false })
-          .returns<AiAssessmentRow[]>(),
-        supabase
-          .from("inventory_items")
-          .select(
-            "id,name,category,batch_number,quantity,unit,received_date,expiry_date,halal_status,risk_level,storage_location,notes,suppliers(id,name),documents(id,name)",
-          )
-          .eq("company_id", companyId)
-          .order("created_at", { ascending: false })
-          .returns<InventoryRow[]>(),
-      ]);
+      want.company
+        ? supabase
+            .from("companies")
+            .select(
+              "id,name,registration_number,address,industry_sector,primary_contact_email",
+            )
+            .eq("id", companyId)
+            .single<CompanyRow>()
+        : Promise.resolve(empty),
+      want.suppliers
+        ? supabase
+            .from("suppliers")
+            .select(
+              "id,name,category,contact_person,contact_email,notes,certificate_status,certificate_expiry_date,documents(count)",
+            )
+            .eq("company_id", companyId)
+            .order("created_at", { ascending: false })
+            .returns<SupplierRow[]>()
+        : Promise.resolve(empty),
+      want.documents
+        ? supabase
+            .from("documents")
+            .select(
+              "id,name,document_type,status,expiry_date,storage_path,created_at,suppliers(id,name)",
+            )
+            .eq("company_id", companyId)
+            .order("created_at", { ascending: false })
+            .returns<DocumentRow[]>()
+        : Promise.resolve(empty),
+      want.checklist
+        ? supabase
+            .from("audit_checklist_items")
+            .select("id,category,title,description,status")
+            .eq("company_id", companyId)
+            .order("sort_order", { ascending: true })
+            .returns<ChecklistRow[]>()
+        : Promise.resolve(empty),
+      want.notifications
+        ? supabase
+            .from("notifications")
+            .select("id,title,detail,priority,is_read,created_at")
+            .eq("company_id", companyId)
+            .order("created_at", { ascending: false })
+            .returns<NotificationRow[]>()
+        : Promise.resolve(empty),
+      want.aiAssessments
+        ? supabase
+            .from("halal_ai_assessments")
+            .select(
+              "id,document_id,product_name,brand_name,input_text,detected_ingredients,risk_summary,risk_level,recommendation_text,sources,confidence_score,model_name,created_at",
+            )
+            .eq("company_id", companyId)
+            .order("created_at", { ascending: false })
+            .returns<AiAssessmentRow[]>()
+        : Promise.resolve(empty),
+      want.inventory
+        ? supabase
+            .from("inventory_items")
+            .select(
+              "id,name,category,batch_number,quantity,unit,received_date,expiry_date,halal_status,risk_level,storage_location,notes,suppliers(id,name),documents(id,name)",
+            )
+            .eq("company_id", companyId)
+            .order("created_at", { ascending: false })
+            .returns<InventoryRow[]>()
+        : Promise.resolve(empty),
+    ]);
 
     if (
       companyResult.error ||
@@ -215,12 +263,12 @@ export async function getAppData(): Promise<AppData> {
     return {
       setupMode: false,
       company: {
-        id: companyResult.data.id,
-        name: companyResult.data.name,
-        registrationNumber: companyResult.data.registration_number ?? "",
-        address: companyResult.data.address ?? "",
-        industrySector: companyResult.data.industry_sector ?? "Food Manufacturing",
-        primaryContactEmail: companyResult.data.primary_contact_email ?? user.email ?? "",
+        id: companyResult.data?.id ?? companyId,
+        name: companyResult.data?.name ?? "",
+        registrationNumber: companyResult.data?.registration_number ?? "",
+        address: companyResult.data?.address ?? "",
+        industrySector: companyResult.data?.industry_sector ?? "Food Manufacturing",
+        primaryContactEmail: companyResult.data?.primary_contact_email ?? user.email ?? "",
       },
       userProfile: {
         fullName: getUserMetadataString(user.user_metadata, "full_name") || "Compliance Officer",

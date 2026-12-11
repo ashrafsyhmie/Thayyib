@@ -26,7 +26,7 @@ type DocumentsPageProps = {
 
 export default async function DocumentsPage({ searchParams }: DocumentsPageProps) {
   const [{ documents, suppliers, setupMode }, params] = await Promise.all([
-    getAppData(),
+    getAppData({ documents: true, suppliers: true }),
     searchParams,
   ]);
 

@@ -21,3 +21,7 @@ Thumbs.db
 # Platform/tooling
 .vercel/
 *.tsbuildinfo
+
+# Local video render outputs
+brag-output/
+brag-output-*/

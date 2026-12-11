@@ -47,6 +47,28 @@ export async function signInAction(formData: FormData) {
   redirect(redirectTo);
 }
 
+export async function signInDemoAction(formData: FormData) {
+  if (!hasSupabaseEnv()) {
+    redirect("/login?error=Supabase%20is%20not%20configured%20yet");
+  }
+
+  const email = process.env.DEMO_ACCOUNT_EMAIL ?? "thayyib.demo.2026@gmail.com";
+  const password = process.env.DEMO_ACCOUNT_PASSWORD ?? "ThayyibDemo123!";
+  const redirectTo = getRedirectPath(formData);
+  const supabase = await createClient();
+
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
+
+  if (error) {
+    redirect(`/login?error=${encodeURIComponent(formatAuthError(error.message))}`);
+  }
+
+  redirect(redirectTo);
+}
+
 export async function signUpAction(formData: FormData) {
   if (!hasSupabaseEnv()) {
     redirect("/register?error=Supabase%20is%20not%20configured%20yet");

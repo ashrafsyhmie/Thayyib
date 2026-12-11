@@ -33,7 +33,7 @@ type InventoryPageProps = {
 };
 
 export default async function InventoryPage({ searchParams }: InventoryPageProps) {
-  const [appData, params] = await Promise.all([getAppData(), searchParams]);
+  const [appData, params] = await Promise.all([getAppData({ inventory: true, suppliers: true, documents: true }), searchParams]);
   const highRiskCount = appData.inventoryItems.filter(
     (item) => item.riskLevel === "High",
   ).length;
