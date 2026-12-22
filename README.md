@@ -1,15 +1,22 @@
 # Thayyib
 
-**Group:** Low Battery · **Live Demo:** [thayyib.vercel.app](https://thayyib.vercel.app/)
+**Group:** Low Battery · **Award:** 2nd Place — PRO-C Prompt Quest AI Mini Hackathon · **Live Demo:** [thayyib.vercel.app](https://thayyib.vercel.app/)
 
 Thayyib is an AI-assisted halal compliance intelligence platform for food manufacturers. It replaces scattered spreadsheets, email threads, paper certificates, and manual reminders with one workspace for supplier compliance, document evidence, expiry tracking, audit readiness, and auditable AI risk signals.
 
 ## Product Walkthrough (30s)
 
-[![Watch the Thayyib 30-second product walkthrough](apps/web/public/media/thayyib-launch-poster.webp)](https://thayyib.vercel.app/#product-demo)
+[![Watch the Thayyib 30-second launch video (1080p with audio)](apps/web/public/media/thayyib-launch-poster.webp)](https://thayyib.vercel.app/media/thayyib-launch.mp4)
 
-> [Watch on the live landing page](https://thayyib.vercel.app/#product-demo) · [Direct MP4 (`apps/web/public/media/thayyib-launch.mp4`)](apps/web/public/media/thayyib-launch.mp4)  
+> **[▶ Watch 30s Launch Film (1080p MP4 with audio)](https://thayyib.vercel.app/media/thayyib-launch.mp4)** · [Watch on the live landing page](https://thayyib.vercel.app/#product-demo) · [Repo video file](apps/web/public/media/thayyib-launch.mp4)  
 > *Launch film created with [`/brag`](https://github.com/latent-spaces/brag). Music: Sascha Ende, [ende.app](https://ende.app/en) (CC BY 4.0).*
+
+<details>
+<summary>Preview animated landing demo (GIF)</summary>
+
+![Thayyib animated landing demo](apps/web/public/portfolio/thayyib-landing-demo.gif)
+
+</details>
 
 ## Demo Access
 
